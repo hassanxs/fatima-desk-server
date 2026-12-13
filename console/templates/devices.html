@@ -60,7 +60,7 @@
         </form>
         <form method="post" action="/devices/{{.ID}}/assign" class="inline" data-confirm="Change this device's ID? Saved connections to the old ID will stop working.">
           <input type="hidden" name="csrf" value="{{$.CSRF}}">
-          <label>New ID <input name="new_id" value="{{.PendingID}}" maxlength="11" inputmode="numeric" pattern="[1-9][0-9 ]{8,10}" placeholder="9 digits" title="9 digits, not starting with 0. Leave empty to cancel a pending change."></label>
+          <label>New ID <input name="new_id" value="{{.PendingID}}" maxlength="11" inputmode="numeric" pattern="[1-9][0-9 ]{5,10}" placeholder="6 to 9 digits" title="6 to 9 digits, not starting with 0. Leave empty to cancel a pending change."></label>
           <button type="submit" class="ghost">Assign ID</button>
         </form>
         {{if .IP}}

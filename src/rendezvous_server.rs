@@ -78,10 +78,10 @@ const CHANGE_ID_MIN_INTERVAL: Duration = Duration::from_secs(30);
 static SET_ALIAS_LAST: Lazy<TokioMutex<HashMap<String, Instant>>> = Lazy::new(Default::default);
 const SET_ALIAS_MIN_INTERVAL: Duration = Duration::from_secs(10);
 
-/// Same rule as the Fatima Desk client: an ID is exactly 9 digits, like the
-/// auto-generated ones, not starting with 0.
+/// Same rule as the Fatima Desk client: an assigned ID is 6 to 9 digits,
+/// not starting with 0.
 fn is_valid_fatimadesk_id(id: &str) -> bool {
-    static RE: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"^[1-9][0-9]{8}$").unwrap());
+    static RE: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"^[1-9][0-9]{5,8}$").unwrap());
     RE.is_match(id)
 }
 
@@ -116,10 +116,10 @@ mod fatimadesk_id_tests {
 
     #[test]
     fn id_rules() {
-        for ok in ["123456789", "100000001", "999999999"] {
+        for ok in ["123456789", "100000001", "999999999", "100000", "1234567", "12345678"] {
             assert!(is_valid_fatimadesk_id(ok), "{ok} should be valid");
         }
-        for bad in ["012345678", "12345678", "1234567890", "Laptop-1", "12345678a", ""] {
+        for bad in ["012345678", "012345", "12345", "1234567890", "Laptop-1", "12345678a", ""] {
             assert!(!is_valid_fatimadesk_id(bad), "{bad} should be invalid");
         }
     }
@@ -1012,7 +1012,7 @@ impl RendezvousServer {
     /// The device applies it at its next registration with a normal Change ID.
     async fn admin_assign_id(&self, id: &str, new_id: &str) -> String {
         if new_id != "-" && !is_valid_fatimadesk_id(new_id) {
-            return "ERR the ID must be 9 digits, not starting with 0\n".to_owned();
+            return "ERR the ID must be 6 to 9 digits, not starting with 0\n".to_owned();
         }
         let Some(peer) = self.pm.get(id).await else {
             return "ERR unknown device\n".to_owned();

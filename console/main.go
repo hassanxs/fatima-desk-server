@@ -606,7 +606,7 @@ func (a *App) deviceMeta(w http.ResponseWriter, r *http.Request, _ session) {
 
 var (
 	aliasRe     = regexp.MustCompile(`^[A-Za-z][0-9A-Za-z_-]{3,15}$`)
-	numericIDRe = regexp.MustCompile(`^[1-9][0-9]{8}$`)
+	numericIDRe = regexp.MustCompile(`^[1-9][0-9]{5,8}$`)
 )
 
 func backWithErr(w http.ResponseWriter, r *http.Request, msg string) {
@@ -643,7 +643,7 @@ func (a *App) deviceAssign(w http.ResponseWriter, r *http.Request, _ session) {
 	}
 	newID := strings.ReplaceAll(strings.TrimSpace(r.FormValue("new_id")), " ", "")
 	if newID != "" && !numericIDRe.MatchString(newID) {
-		backWithErr(w, r, "The ID must be 9 digits, not starting with 0")
+		backWithErr(w, r, "The ID must be 6 to 9 digits, not starting with 0")
 		return
 	}
 	if err := a.rd.AssignID(id, newID); err != nil {
