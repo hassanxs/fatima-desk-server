@@ -164,12 +164,35 @@ var funcs = template.FuncMap{
 		return fmt.Sprintf("%dm %02ds", int(d.Minutes()), int(d.Seconds())%60)
 	},
 	"join": strings.Join,
-	"spaced": func(id string) string { // 123456789 -> 123 456 789
-		if len(id) != 9 {
-			return id
+	"spaced": spacedID,
+}
+
+// spacedID groups a numeric ID in threes from the right, as the app shows it:
+// 1184622611 -> 1 184 622 611. Anything else is returned unchanged.
+func spacedID(id string) string {
+	if len(id) <= 3 || !allDigits(id) {
+		return id
+	}
+	first := len(id) % 3
+	if first == 0 {
+		first = 3
+	}
+	var b strings.Builder
+	b.WriteString(id[:first])
+	for i := first; i < len(id); i += 3 {
+		b.WriteByte(' ')
+		b.WriteString(id[i : i+3])
+	}
+	return b.String()
+}
+
+func allDigits(s string) bool {
+	for _, c := range s {
+		if c < '0' || c > '9' {
+			return false
 		}
-		return id[:3] + " " + id[3:6] + " " + id[6:]
-	},
+	}
+	return true
 }
 
 func loadTemplates() map[string]*template.Template {
